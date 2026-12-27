@@ -222,90 +222,8 @@
   <input type="file" id="restoreFile" accept=".json" hidden>
 </div>
 
-<!-- ============ ЭКРАН: ВЕДОМОСТЬ ============ -->
-<div class="tab on" id="tab-ved">
-  <header class="app">
-    <div class="wrap" style="padding:0">
-      <h1>🛠 Ведомость сборок и рекламаций</h1>
-      <p>Сервис сборки — Калининград</p>
-    </div>
-  </header>
-  <div class="wrap">
-    <div class="card noprint">
-      <div class="salonbar">
-        <label>Салон</label>
-        <select id="salonSel"></select>
-        <button class="btn ghost" id="addSalon">＋ Салон</button>
-        <button class="btn ghost" id="editSalon">✎ Имя</button>
-        <button class="btn danger" id="delSalon">🗑</button>
-      </div>
-      <div class="toolbar">
-        <label>Месяц</label>
-        <input type="month" id="monthPick">
-        <button class="btn" id="addRow">＋ Добавить строку</button>
-        <div class="quickbar">
-          <input type="date" id="qDate" title="Дата сборки">
-          <input type="text" id="qDesc" placeholder="Описание работ (например: Сборка шкафа Брента)">
-          <input type="number" id="qQty" class="qnum" min="0" step="any" inputmode="decimal" placeholder="Кол." title="Количество">
-          <input type="number" id="qPrice" class="qnum" min="0" step="any" inputmode="decimal" placeholder="Цена, ₽" title="Цена">
-          <button class="btn green" id="quickAdd">✔ Внести</button>
-        </div>
-        <button class="btn green" id="exportCsv">⬇ Выгрузить ведомость (Excel)</button>
-        <button class="btn ghost" id="imageBtn">📷 Изображением</button>
-        <button class="btn ghost" id="printBtn">🖨 Печать / PDF</button>
-      </div>
-      <div class="months-chips" id="chips"></div>
-      <p class="hint">Всё сохраняется автоматически в памяти приложения. Раз в месяц жмите «💾 Копия» в шапке — так данные не потеряются.</p>
-    </div>
-
-    <!-- СВОРАЧИВАЕМАЯ КАРТОЧКА РЕКВИЗИТОВ -->
-    <div class="card noprint">
-      <div class="collapse-head" id="reqHead">
-        <span class="chev">▼</span>
-        <span style="font-weight:700;font-size:14px">Реквизиты счёта</span>
-        <span class="hint" style="margin-left:auto;font-size:11px">получатель платежа и др.</span>
-      </div>
-      <div class="collapse-body" id="reqBody">
-        <div class="info-grid" style="margin-top:12px">
-          <div class="field"><span>Получатель счёта</span><input id="f_client" placeholder="Первый Мебельный"></div>
-          <div class="field"><span>Получатель платежа</span><input id="f_payee" placeholder="Ярослав"></div>
-          <div class="field"><span>Номер счёта</span><input id="f_invoice" placeholder="Б/Н"></div>
-          <div class="field"><span>Проект</span><input id="f_project" placeholder="Акт выполненных работ"></div>
-          <div class="field"><span>Срок оплаты</span><input id="f_due" placeholder="напр. до 10 числа"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="tablewrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:120px">Дата</th>
-              <th>Описание работ</th>
-              <th style="width:80px">Кол.</th>
-              <th style="width:110px">Цена, ₽</th>
-              <th style="width:120px">Стоимость, ₽</th>
-              <th class="noprint" style="width:50px"></th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-          <tfoot>
-            <tr class="total-row">
-              <td colspan="4" style="text-align:right">Итого за месяц:</td>
-              <td class="num" id="grandTotal">0,00 ₽</td>
-              <td class="noprint"></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="print-only" id="printArea"></div>
-</div>
-
 <!-- ============ ЭКРАН: БЮДЖЕТ ============ -->
-<div class="tab" id="tab-budget">
+<div class="tab on" id="tab-budget">
   <h1>💰 Бюджет сборщика</h1>
 
   <div class="card income-card">
@@ -325,9 +243,6 @@
     <div class="hint">Сумма распределится по текущим процентам и попадёт в историю и статистику за выбранную дату.</div>
   </div>
 
-  <div class="btns" style="margin-top:2px">
-    <button class="btn-import" id="fromLedger">📥 Взять итог из ведомости</button>
-  </div>
 
   <div class="section-title">Распределение средств</div>
 
@@ -392,10 +307,7 @@
   <div class="hint" style="text-align:center;margin-top:14px;line-height:1.5">Данные хранятся только на этом устройстве.</div>
 </div>
 
-<nav class="bottomnav">
-  <button class="on" data-tab="tab-ved"><span class="ic">📋</span>Ведомость</button>
-  <button data-tab="tab-budget"><span class="ic">💰</span>Бюджет</button>
-</nav>
+
 
 <div id="themePop" hidden>
   <div style="font-weight:700;font-size:13px;margin-bottom:6px">Цвет интерфейса</div>
@@ -477,7 +389,6 @@ function loadStore(){
 }
 function persist(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
 
-function activeS(){ return store.salons.find(s=>s.id===store.activeSalon) || store.salons[0]; }
 
 /* ================= ОБЩЕЕ ================= */
 const $ = id => document.getElementById(id);
@@ -487,333 +398,6 @@ function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function dateRu(d){ if(!d) return ''; const p=d.split('-'); return p.length===3 ? p[2]+'.'+p[1]+'.'+p[0] : d; }
 function num2(v){ return Number(v||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2000); }
-
-/* ================= ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ================= */
-function switchTab(id){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.id===id));
-  document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===id));
-  window.scrollTo(0,0);
-}
-document.querySelectorAll('.bottomnav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-
-/* ================= САЛОНЫ ================= */
-function renderSalonSel(){
-  const sel=$('salonSel');
-  sel.innerHTML = store.salons.map(s=>`<option value="${s.id}" ${s.id===store.activeSalon?'selected':''}>${esc(s.name)}</option>`).join('');
-}
-$('salonSel').addEventListener('change',()=>{ store.activeSalon=$('salonSel').value; persist(); render(); });
-
-$('addSalon').onclick=()=>{
-  const name=prompt('Название салона:','Новый салон');
-  if(name===null) return;
-  const s=newSalon(name.trim()||'Новый салон');
-  store.salons.push(s); store.activeSalon=s.id; persist();
-  renderSalonSel(); render(); toast('Салон добавлен');
-};
-$('editSalon').onclick=()=>{
-  const s=activeS(); if(!s) return;
-  const name=prompt('Название салона:', s.name);
-  if(name===null) return;
-  s.name=name.trim()||s.name; persist(); renderSalonSel(); toast('Сохранено');
-};
-$('delSalon').onclick=()=>{
-  const s=activeS(); if(!s) return;
-  if(store.salons.length<2) return toast('Должен остаться хотя бы один салон');
-  if(!confirm('Удалить салон «'+s.name+'» вместе со всеми ведомостями?')) return;
-  store.salons=store.salons.filter(x=>x.id!==s.id);
-  store.activeSalon=store.salons[0].id; persist();
-  renderSalonSel(); render(); toast('Салон удалён');
-};
-
-/* ================= ВЕДОМОСТЬ ================= */
-function monthKey(){ return $('monthPick').value || ''; }
-function getMonth(){
-  const m=monthKey(); if(!m) return null;
-  const s=activeS();
-  if(!s.months[m]) s.months[m]=emptyMonth();
-  return m;
-}
-function renderChips(){
-  const s=activeS();
-  const months=Object.keys(s.months).filter(m=>s.months[m].rows.some(r=>r.desc||r.price)).sort().reverse();
-  $('chips').innerHTML = months.length? months.map(m=>{
-    const [y,mo]=m.split('-');
-    return `<button class="chip ${m===monthKey()?'active':''}" data-m="${m}">${MONTHS_SHORT[+mo-1]} ${y}</button>`;
-  }).join('') : '<span class="hint">Пока нет сохранённых месяцев</span>';
-  $('chips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('monthPick').value=c.dataset.m; render(); });
-}
-function render(){
-  const s=activeS();
-  const m=getMonth();
-  if(!m){ $('tbody').innerHTML=''; renderChips(); return; }
-  const rec=s.months[m];
-  $('f_client').value=s.client||''; $('f_payee').value=s.payee||'';
-  $('f_invoice').value=s.invoice||''; $('f_project').value=s.project||''; $('f_due').value=s.due||'';
-  $('tbody').innerHTML = rec.rows.map((r,i)=>rowHtml(r,i)).join('');
-  updateTotal(); renderChips();
-}
-function rowHtml(r,i){
-  return `<tr>
-    <td><input type="date" value="${r.d||''}" data-i="${i}" data-f="d"></td>
-    <td><input type="text" value="${(r.desc||'').replace(/"/g,'&quot;')}" placeholder="Сборка …" data-i="${i}" data-f="desc"></td>
-    <td><input type="number" min="0" step="any" value="${r.qty??1}" data-i="${i}" data-f="qty"></td>
-    <td><input type="number" min="0" step="any" value="${r.price??''}" placeholder="0" data-i="${i}" data-f="price"></td>
-    <td class="num sum" id="cost-${i}">${fmt2((r.qty||0)*(r.price||0))}</td>
-    <td class="noprint"><button class="del" title="Удалить" data-del="${i}">✕</button></td>
-  </tr>`;
-}
-function updateTotal(){
-  const s=activeS(); const m=monthKey(); if(!m||!s.months[m]) return;
-  let total=0;
-  s.months[m].rows.forEach((r,i)=>{
-    const c=(Number(r.qty)||0)*(Number(r.price)||0);
-    total+=c;
-    const el=$('cost-'+i); if(el) el.textContent=fmt2(c);
-  });
-  $('grandTotal').textContent=fmt2(total);
-}
-$('monthPick').addEventListener('change',()=>{
-  const s=activeS(); const m=$('monthPick').value;
-  if(m && !s.months[m]){ s.months[m]=emptyMonth(); persist(); }
-  render();
-});
-document.addEventListener('input',e=>{
-  const f=e.target.dataset.f;
-  if(f){
-    const s=activeS(); const m=monthKey(); if(!m||!s.months[m]) return;
-    const i=+e.target.dataset.i;
-    s.months[m].rows[i][f]=e.target.value;
-    if(f==='d' && e.target.value){
-      s.months[m].rows.forEach((r,idx)=>{ if(!r.d && idx!==i && !r.desc){ r.d=e.target.value; } });
-    }
-    persist();
-    if(f==='qty'||f==='price') updateTotal();
-    else { const row=e.target.closest('tr'); if(row) row.children[4].textContent=fmt2((Number(s.months[m].rows[i].qty)||0)*(Number(s.months[m].rows[i].price)||0)); }
-  }
-  if(e.target.id && e.target.id.startsWith('f_')){
-    const s=activeS(); const k=e.target.id.slice(2);
-    s[k]=e.target.value; persist();
-  }
-  if(e.target.id==='income'||(e.target.id||'').startsWith('p')||e.target.classList.contains('dist-pct')) budgetCalc();
-});
-document.addEventListener('click',e=>{
-  const del=e.target.closest('[data-del]');
-  if(del){
-    const s=activeS(); const m=monthKey(); if(!m||!s.months[m]) return;
-    const i=+del.dataset.del;
-    s.months[m].rows.splice(i,1);
-    if(!s.months[m].rows.length) s.months[m].rows.push({d:'',desc:'',qty:1,price:''});
-    persist(); render(); toast('Строка удалена');
-  }
-});
-$('addRow').onclick=()=>{
-  const m=getMonth(); if(!m) return toast('Сначала выберите месяц');
-  const rows=activeS().months[m].rows;
-  const last=rows[rows.length-1];
-  rows.push({d:last?last.d:'',desc:'',qty:1,price:''});
-  persist(); render();
-  const inputs=document.querySelectorAll('#tbody input[type=text]');
-  if(inputs.length) inputs[inputs.length-1].focus();
-};
-
-/* ===== Строка быстрого заполнения ===== */
-function quickSubmit(){
-  const m=getMonth(); if(!m) return toast('Сначала выберите месяц');
-  const descEl=$('qDesc');
-  const desc=descEl.value.trim();
-  if(!desc){ descEl.focus(); return toast('Введите описание работ'); }
-  const rows=activeS().months[m].rows;
-  const last=rows[rows.length-1];
-  rows.push({
-    d: $('qDate').value || (last?last.d:''),
-    desc: desc,
-    qty: $('qQty').value || 1,
-    price: $('qPrice').value || ''
-  });
-  persist(); render();
-  descEl.value=''; $('qQty').value=1; $('qPrice').value='';
-  descEl.focus();
-  toast('Строка добавлена');
-}
-$('quickAdd').onclick=quickSubmit;
-['qDate','qDesc','qQty','qPrice'].forEach(id=>{
-  $(id).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); quickSubmit(); } });
-});
-
-/* ===== ПЕЧАТЬ ===== */
-function buildPrint(){
-  const s=activeS(); const m=monthKey();
-  const pa=$('printArea');
-  if(!m || !s.months[m]){ pa.innerHTML='<h2>Выберите месяц перед печатью</h2>'; return; }
-  const rec=s.months[m];
-  const [y,mo]=m.split('-');
-  let total=0;
-  const rows=rec.rows.filter(r=>r.desc||r.price).map(r=>{
-    const c=(Number(r.qty)||0)*(Number(r.price)||0); total+=c;
-    return `<tr><td>${dateRu(r.d)}</td><td>${esc(r.desc)}</td><td class="num">${r.qty??''}</td><td class="num">${num2(r.price)}</td><td class="num">${num2(c)} ₽</td></tr>`;
-  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">Нет записей</td></tr>';
-  pa.innerHTML = `
-    <h2>Ведомость сборок и рекламаций</h2>
-    <div class="p-sub">Сервис сборки &middot; Калининград &middot; 89114679687 &middot; Сборки и рекламации на салоне</div>
-    <table class="p-info">
-      <tr>
-        <td class="lbl">Получатель счёта</td><td>${esc(s.client)}</td>
-        <td class="lbl">Получатель платежа</td><td>${esc(s.payee)}</td>
-        <td class="lbl">Номер счёта</td><td>${esc(s.invoice||'Б/Н')}</td>
-      </tr>
-      <tr>
-        <td class="lbl">Проект</td><td>${esc(s.project||'Акт выполненных работ')}</td>
-        <td class="lbl">Срок оплаты</td><td>${esc(s.due)}</td>
-        <td class="lbl">Период</td><td>${MONTHS_GEN[+mo-1]} ${y}</td>
-      </tr>
-    </table>
-    <h3>Перечень выполненных работ за ${MONTHS_GEN[+mo-1]} ${y} — ${esc(s.name)}</h3>
-    <table class="p-table">
-      <thead><tr><th style="width:22mm">Дата</th><th>Описание работ</th><th style="width:12mm">Кол.</th><th style="width:22mm">Цена, ₽</th><th style="width:26mm">Стоимость, ₽</th></tr></thead>
-      <tbody>${rows}</tbody>
-      <tfoot><tr><td colspan="4" style="text-align:right">Итого за месяц:</td><td class="num">${num2(total)} ₽</td></tr></tfoot>
-    </table>`;
-}
-window.addEventListener('beforeprint',buildPrint);
-$('printBtn').onclick=()=>{ buildPrint(); window.print(); };
-
-/* ===== CSV ===== */
-$('exportCsv').onclick=()=>{
-  const s=activeS(); const m=monthKey(); if(!m||!s.months[m]) return toast('Выберите месяц');
-  const rec=s.months[m]; const [y,mo]=m.split('-');
-  const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
-  let csv='\ufeff';
-  csv+=q('Сервис сборки')+'\r\n'+q('Калининград')+'\r\n'+q('89114679687')+'\r\n'+q('Сборки и рекламации на салоне')+'\r\n';
-  csv+=q('Салон: '+s.name)+';'+q('Получатель счета: '+(s.client||''))+';'+q('Получатель платежа: '+(s.payee||''))+';'+q('Номер счета: '+(s.invoice||'Б/Н'))+'\r\n';
-  csv+=q('Проект: '+(s.project||'Акт выполненных работ'))+';'+q('Срок оплаты: '+(s.due||''))+'\r\n';
-  csv+=q('Ведомость за '+MONTHS_GEN[+mo-1]+' '+y)+'\r\n\r\n';
-  csv+=[['Дата','Описание','Кол.','Цена','Стоимость'].map(q).join(';')]+'\r\n';
-  let total=0;
-  rec.rows.filter(r=>r.desc||r.price).forEach(r=>{
-    const cost=(Number(r.qty)||0)*(Number(r.price)||0); total+=cost;
-    csv+=[q(dateRu(r.d)),q(r.desc),q(r.qty),q(r.price),q(cost.toFixed(2))].join(';')+'\r\n';
-  });
-  csv+=q('Итого')+';;;;'+q(total.toFixed(2))+'\r\n';
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='Ведомость_'+s.name+'_'+MONTHS_GEN[+mo-1]+'_'+y+'.csv'; a.click();
-  toast('Ведомость скачана — открывайте в Excel');
-};
-
-/* ===== Изображение ===== */
-function wrapCanvas(ctx,text,maxW){
-  const words=String(text).split(/\s+/).filter(Boolean);
-  const lines=[]; let line='';
-  words.forEach(w=>{
-    const t=line?line+' '+w:w;
-    if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=w; }
-    else line=t;
-  });
-  if(line) lines.push(line);
-  return lines.length?lines:[''];
-}
-function buildLedgerCanvas(){
-  const s=activeS(); const m=monthKey(); if(!m||!s.months[m]) return null;
-  const rec=s.months[m]; const [y,mo]=m.split('-');
-  let total=0;
-  const items=rec.rows.filter(r=>r.desc||r.price).map(r=>{
-    const c=(Number(r.qty)||0)*(Number(r.price)||0); total+=c;
-    return {d:dateRu(r.d), desc:r.desc||'', qty:String(r.qty??''), price:num2(r.price), cost:num2(c)};
-  });
-  const W=1000, S=2, M=36;
-  const cDate=115, cQty=55, cPrice=105, cCost=140;
-  const tX=M, tW=W-2*M, descX=tX+cDate, qtyX=descX+(tW-cDate-cQty-cPrice-cCost), priceX=qtyX+cQty, costX=priceX+cPrice;
-  const meas=document.createElement('canvas').getContext('2d');
-  meas.font='13px Arial';
-  const wrapped=items.map(it=>({it, lines:wrapCanvas(meas,it.desc,tW-cDate-cQty-cPrice-cCost-24)}));
-  const rowH=wrapped.map(w=>Math.max(34, w.lines.length*19+15));
-  const bannerH=88, infoH=150, headH=40, totalH=44, footH=46;
-  const tableH=headH+rowH.reduce((a,b)=>a+b,0)+(items.length?0:34);
-  const H=M+bannerH+20+infoH+16+tableH+totalH+footH+20;
-  const cv=document.createElement('canvas');
-  cv.width=W*S; cv.height=H*S;
-  const ctx=cv.getContext('2d'); ctx.scale(S,S);
-  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
-  const grad=ctx.createLinearGradient(0,0,W,0);
-  grad.addColorStop(0,'#1e40af'); grad.addColorStop(1,'#2563eb');
-  ctx.fillStyle=grad; ctx.fillRect(0,0,W,bannerH);
-  ctx.fillStyle='#ffffff'; ctx.textBaseline='alphabetic';
-  ctx.font='bold 25px Arial'; ctx.fillText('Ведомость сборок и рекламаций', M, 42);
-  ctx.font='14px Arial'; ctx.fillStyle='rgba(255,255,255,.9)';
-  ctx.fillText('Сервис сборки  ·  Калининград  ·  89114679687', M, 68);
-  let iy=M+bannerH+24;
-  const infoRows=[
-    ['Получатель счёта:', s.client||'—'],
-    ['Получатель платежа:', s.payee||'—'],
-    ['Номер счёта:', s.invoice||'Б/Н'],
-    ['Проект:', s.project||'Акт выполненных работ'],
-    ['Срок оплаты:', s.due||'—'],
-    ['Период:', MONTHS_GEN[+mo-1]+' '+y+' · '+s.name]
-  ];
-  ctx.textAlign='left';
-  infoRows.forEach((pair,idx)=>{
-    const col=idx%2, row=(idx-col)/2;
-    const x=M+col*(tW/2), yy=iy+row*22;
-    ctx.font='bold 13px Arial'; ctx.fillStyle='#64748b';
-    ctx.fillText(pair[0], x, yy);
-    const lw=ctx.measureText(pair[0]).width;
-    ctx.font='13px Arial'; ctx.fillStyle='#1f2937';
-    ctx.fillText(pair[1], x+lw+8, yy);
-  });
-  let ty=iy+infoH;
-  const border='#94a3b8';
-  ctx.fillStyle='#eef2ff'; ctx.fillRect(tX,ty,tW,headH);
-  ctx.strokeStyle=border; ctx.lineWidth=1; ctx.strokeRect(tX,ty,tW,headH);
-  ctx.font='bold 12px Arial'; ctx.fillStyle='#1e40af';
-  ctx.fillText('Дата', tX+8, ty+25);
-  ctx.fillText('Описание работ', descX+8, ty+25);
-  ctx.fillText('Кол.', qtyX+8, ty+25);
-  ctx.fillText('Цена, ₽', priceX+8, ty+25);
-  ctx.fillText('Стоимость, ₽', costX+8, ty+25);
-  let ry=ty+headH;
-  const drawRows = wrapped.length ? wrapped : [{it:{d:'',desc:'Нет записей',qty:'',price:'',cost:''}, lines:['Нет записей'], empty:true}];
-  drawRows.forEach((w,ri)=>{
-    const h = wrapped.length ? rowH[ri] : 34;
-    if(ri%2===1 && wrapped.length){ ctx.fillStyle='#f8fafc'; ctx.fillRect(tX,ry,tW,h); }
-    ctx.strokeStyle=border; ctx.strokeRect(tX,ry,tW,h);
-    ctx.font='13px Arial'; ctx.fillStyle='#1f2937';
-    ctx.fillText(w.it.d, tX+8, ry+22);
-    w.lines.forEach((ln,li)=>ctx.fillText(ln, descX+8, ry+22+li*19));
-    ctx.textAlign='right';
-    ctx.fillText(w.it.qty, qtyX+cQty-8, ry+22);
-    ctx.fillText(w.it.price, priceX+cPrice-8, ry+22);
-    ctx.fillStyle='#16a34a';
-    ctx.fillText(wrapped.length? w.it.cost+' ₽':'', costX+cCost-8, ry+22);
-    ctx.textAlign='left';
-    ry+=h;
-  });
-  ctx.fillStyle='#f0fdf4'; ctx.fillRect(tX,ry,tW,totalH);
-  ctx.strokeStyle='#16a34a'; ctx.lineWidth=2; ctx.strokeRect(tX,ry,tW,totalH); ctx.lineWidth=1;
-  ctx.font='bold 15px Arial'; ctx.fillStyle='#1f2937'; ctx.textAlign='right';
-  ctx.fillText('Итого за месяц:', costX-12, ry+28);
-  ctx.fillStyle='#16a34a';
-  ctx.fillText(num2(total)+' ₽', costX+cCost-8, ry+28);
-  ctx.textAlign='left';
-  ctx.font='11px Arial'; ctx.fillStyle='#94a3b8';
-  ctx.fillText('Сформировано: '+new Date().toLocaleDateString('ru-RU')+'  ·  Сервис сборки — Калининград', M, ry+totalH+30);
-  return cv;
-}
-$('imageBtn').onclick=()=>{
-  const m=monthKey(); if(!m) return toast('Выберите месяц');
-  const cv=buildLedgerCanvas(); if(!cv) return toast('Не удалось создать изображение');
-  const s=activeS(); const [y,mo]=m.split('-');
-  const name='Ведомость_'+s.name+'_'+MONTHS_GEN[+mo-1]+'_'+y+'.png';
-  cv.toBlob(b=>{
-    if(!b) return toast('Не удалось создать изображение');
-    const file=new File([b],name,{type:'image/png'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file], title:name}).catch(()=>{});
-    }else{
-      const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click();
-      toast('Картинка скачана — можно прикрепить к письму');
-    }
-  },'image/png');
-};
 
 /* ================= БЮДЖЕТ ================= */
 const COLORS = ['#f87171','#34d399','#fbbf24','#38bdf8','#a78bfa','#fb7185','#f97316','#22d3ee','#e879f9','#a3e635'];
@@ -1075,20 +659,6 @@ function updateChart(){
   drawChart(sel.label, parts);
 }
 
-/* --- Взять итог из ведомости --- */
-$('fromLedger').onclick=()=>{
-  const s=activeS();
-  const m=monthKey() || (new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'));
-  const rec=s.months[m];
-  const rows=rec? rec.rows.filter(r=>r.desc||r.price):[];
-  if(!rows.length) return toast('В ведомости этого месяца пока нет записей');
-  let total=0;
-  rows.forEach(r=>total+=(Number(r.qty)||0)*(Number(r.price)||0));
-  $('income').value=Math.round(total);
-  budgetCalc();
-  switchTab('tab-budget');
-  toast('Подставлено: '+fmtMoney(total)+' за '+rows.length+' сборок');
-};
 
 /* --- История и факт по периодам --- */
 function weekStart(d){
@@ -1415,22 +985,6 @@ $('restoreFile').onchange=e=>{
         store=parsed.store;
         if(!Array.isArray(store.budget.dist)) store.budget.dist = null;
         persist(); boot(); toast('Данные восстановлены');
-      }else if(parsed && typeof parsed==='object'){
-        const mk=Object.keys(parsed).filter(k=>/^\d{4}-\d{2}$/.test(k));
-        if(mk.length){
-          const s=newSalon('Первый Мебельный');
-          mk.sort().forEach(m=>{
-            const rec=parsed[m]||{};
-            s.months[m]={ rows:Array.isArray(rec.rows)?rec.rows:[] };
-            if(rec.client) s.client=rec.client;
-            if(rec.payee) s.payee=rec.payee;
-            if(rec.invoice) s.invoice=rec.invoice;
-            if(rec.project) s.project=rec.project;
-            if(rec.due) s.due=rec.due;
-          });
-          store.salons.push(s); store.activeSalon=s.id; persist(); boot();
-          toast('Ведомость перенесена в салон «'+s.name+'»');
-        }else toast('Неверный файл');
       }else toast('Неверный файл');
     }catch(err){ toast('Не удалось прочитать файл'); }
     e.target.value='';
@@ -1440,13 +994,6 @@ $('restoreFile').onchange=e=>{
 
 /* ================= ЗАПУСК ================= */
 function boot(){
-  renderSalonSel();
-  const now=new Date();
-  const cur=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-  $('monthPick').value=cur;
-  const s=activeS();
-  if(!s.months[cur]) s.months[cur]=emptyMonth();
-  render();
   initBudgetInputs();
   budgetCalc();
   renderHistory();
