@@ -204,12 +204,16 @@
   .dist-hint.warn{color:#d97706}
   .dist-hint.over{color:var(--danger-text)}
   .dist-hint:empty{display:none}
+
+  /* правка записей истории */
+  .hist-right{display:flex;align-items:center;gap:8px}
+  .hist-tools{display:flex;gap:6px}
 </style>
 </head>
 <body class="t-dark">
 
 <div class="appbar">
-  <span class="ttl">🪛</span>
+  <span class="ttl">🪛 Сборщик · Калининград</span>
   <button id="modeBtn" title="Светлая/тёмная тема">🌙</button>
   <button id="themeBtn" title="Цвет интерфейса">🎨</button>
   <button id="gsBtn" hidden>☁</button>
@@ -1174,8 +1178,10 @@ function buildStats(history, mode, now){
     </div>`;
   }).join('');
 }
+var histEditId = null;
 function renderHistory(){
   const history = store.budget.history || [];
+  history.forEach((h,i)=>{ if(h.id == null) h.id = 'h'+Date.now()+'_'+i; });
   $('stats').innerHTML = buildStats(history, statMode, new Date());
   $('stats').querySelectorAll('.stat-item').forEach(el => {
     el.onclick = () => { selectedKey = +el.dataset.k; renderHistory(); };
@@ -1193,10 +1199,31 @@ function renderHistory(){
     const ds = d.toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' +
                d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
     const qtyTxt = h.qty > 1 ? ` × ${h.qty} (${PERIOD_NAMES[h.period] || ''})` : '';
+    if (histEditId != null && String(h.id) === String(histEditId)){
+      const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      return `<div class="history-item">
+        <div class="history-head"><span class="history-date">Правка записи от ${ds}</span></div>
+        <div class="backform">
+          <input id="editDate" type="date" value="${iso}" title="Дата сборки">
+          <input id="editSum" type="number" inputmode="decimal" min="0" step="any" value="${Math.round((Number(h.income)||0)*100)/100}" title="Сумма сборки">
+        </div>
+        <div class="backform" style="margin-top:8px">
+          <button class="btn-save" data-hist-save="${esc(h.id)}">✔ Сохранить</button>
+          <button class="mini-btn" data-hist-cancel="1">Отмена</button>
+        </div>
+        <div class="hint">Проценты записи сохраняются, пересчитываются только суммы${h.qty > 1 ? ' (сумма за 1 ед., ×'+h.qty+')' : ''}.</div>
+      </div>`;
+    }
     return `<div class="history-item">
       <div class="history-head">
         <span class="history-date">${ds}</span>
-        <span class="history-free ${h.free < 0 ? 'neg' : ''}">${fmtMoney(h.free)}</span>
+        <span class="hist-right">
+          <span class="history-free ${h.free < 0 ? 'neg' : ''}">${fmtMoney(h.free)}</span>
+          <span class="hist-tools">
+            <button class="mini-btn" data-hist-edit="${esc(h.id)}" title="Исправить">✎</button>
+            <button class="mini-btn del-row" data-hist-del="${esc(h.id)}" title="Удалить запись">✕</button>
+          </span>
+        </span>
       </div>
       <div class="history-details">
         Доход: ${fmtMoney(h.income)}${qtyTxt}<br>
@@ -1206,6 +1233,55 @@ function renderHistory(){
     </div>`;
   }).join('');
 }
+
+/* --- правка и удаление записей истории --- */
+function saveHistEdit(id){
+  const hist = store.budget.history || [];
+  const h = hist.find(x => String(x.id) === String(id)); if (!h) return;
+  const dv = $('editDate').value;
+  const amount = parseFloat($('editSum').value);
+  if (!dv) return toast('Выберите дату');
+  if (!(amount > 0)) return toast('Введите сумму больше нуля');
+  const old = new Date(h.date);
+  const oldIso = old.getFullYear()+'-'+String(old.getMonth()+1).padStart(2,'0')+'-'+String(old.getDate()).padStart(2,'0');
+  if (dv !== oldIso){
+    const [y, mo, dd] = dv.split('-').map(Number);
+    h.date = new Date(y, mo-1, dd, old.getHours(), old.getMinutes(), old.getSeconds()).toISOString();
+  }
+  const oldInc = Number(h.income) || 0;
+  if (oldInc > 0){
+    const k = amount / oldInc;            // сохраняем проценты самой записи
+    ['tax','save','car','pay','loan','card','free'].forEach(f => { h[f] = (Number(h[f]) || 0) * k; });
+  } else {
+    Object.assign(h, splitAmount(amount));
+  }
+  h.income = amount;
+  histEditId = null;
+  hist.sort((a,b) => new Date(b.date) - new Date(a.date));
+  persist(); renderHistory();
+  toast('Запись исправлена ✓');
+}
+$('history').addEventListener('click', e => {
+  const t = e.target.closest('[data-hist-edit],[data-hist-del],[data-hist-save],[data-hist-cancel]');
+  if (!t) return;
+  const hist = store.budget.history || [];
+  if (t.dataset.histEdit != null){
+    histEditId = t.dataset.histEdit; renderHistory();
+    const el = $('editSum'); if (el){ el.focus(); el.select(); }
+  } else if (t.dataset.histCancel != null){
+    histEditId = null; renderHistory();
+  } else if (t.dataset.histSave != null){
+    saveHistEdit(t.dataset.histSave);
+  } else if (t.dataset.histDel != null){
+    const h = hist.find(x => String(x.id) === String(t.dataset.histDel)); if (!h) return;
+    const when = new Date(h.date).toLocaleDateString('ru-RU');
+    if (!confirm('Удалить запись от '+when+' на '+fmtMoney(h.income)+'?')) return;
+    store.budget.history = hist.filter(x => x !== h);
+    if (String(histEditId) === String(h.id)) histEditId = null;
+    persist(); renderHistory();
+    toast('Запись удалена');
+  }
+});
 
 /* --- сохранение / восстановление --- */
 $('saveBtn').onclick=()=>{
